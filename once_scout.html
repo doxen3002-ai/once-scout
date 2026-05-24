@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ONCE Scout - Rastreador de Productos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            padding: 1rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 24px;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .metric-value.highlight {
+            color: #2ecc71;
+        }
+
+        .form-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .form-section h2 {
+            font-size: 16px;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #2ecc71;
+            box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .photo-input {
+            display: none;
+        }
+
+        .photo-button {
+            padding: 10px;
+            background: #f0f0f0;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            text-align: center;
+            display: block;
+        }
+
+        .photo-button:hover {
+            background: #e8e8e8;
+        }
+
+        .photo-status {
+            font-size: 12px;
+            color: #2ecc71;
+            margin-top: 0.5rem;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        button {
+            padding: 10px;
+            background: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        button:hover {
+            background: #27ae60;
+        }
+
+        button.secondary {
+            background: #95a5a6;
+        }
+
+        button.secondary:hover {
+            background: #7f8c8d;
+        }
+
+        button.export {
+            grid-column: span 2;
+            background: #3498db;
+        }
+
+        button.export:hover {
+            background: #2980b9;
+        }
+
+        .filter-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .filter-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+            gap: 8px;
+        }
+
+        .filter-btn {
+            padding: 8px;
+            background: #f0f0f0;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: #2ecc71;
+            color: white;
+            border-color: #27ae60;
+        }
+
+        .filter-btn:hover {
+            border-color: #bbb;
+        }
+
+        .chart-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .chart-toggle {
+            background: #95a5a6;
+            margin-bottom: 1rem;
+        }
+
+        .chart-toggle:hover {
+            background: #7f8c8d;
+        }
+
+        .chart-buckets {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+            margin-bottom: 1rem;
+        }
+
+        .bucket {
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .bucket-label {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 0.5rem;
+        }
+
+        .bucket-count {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .bucket-bars {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+        }
+
+        .bar-container {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .bar {
+            height: 24px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            transition: width 0.3s;
+        }
+
+        .bar-fill.low {
+            background: #e74c3c;
+        }
+
+        .bar-fill.medium {
+            background: #f39c12;
+        }
+
+        .bar-fill.high {
+            background: #2ecc71;
+        }
+
+        .bar-percent {
+            font-size: 12px;
+            color: #999;
+            text-align: center;
+        }
+
+        .products-section {
+            margin-bottom: 2rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .product-photo {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .product-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .product-name {
+            font-size: 15px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .product-location {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .margin-badge {
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .margin-badge.low {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .margin-badge.medium {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .margin-badge.high {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .product-prices {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: #f9f9f9;
+            border-radius: 6px;
+        }
+
+        .price-item {
+            text-align: center;
+        }
+
+        .price-label {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 4px;
+        }
+
+        .price-value {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .product-notes {
+            background: #f0f0f0;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .product-actions button {
+            flex: 1;
+            padding: 8px;
+            font-size: 12px;
+            background: #95a5a6;
+        }
+
+        .product-actions button:hover {
+            background: #7f8c8d;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #999;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .form-row, .button-group, .product-prices {
+                grid-template-columns: 1fr;
+            }
+
+            .product-actions {
+                flex-direction: column;
+            }
+
+            .filter-buttons {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            button.export {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏪 ONCE Scout</h1>
+            <p>Rastreador inteligente de productos para revender</p>
+        </header>
+
+        <div class="metrics">
+            <div class="metric-card">
+                <div class="metric-label">Productos</div>
+                <div class="metric-value" id="totalProducts">0</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Margen promedio</div>
+                <div class="metric-value" id="avgMargin">0%</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Ganancia total</div>
+                <div class="metric-value highlight" id="totalGain">$0</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Rentables (≥30%)</div>
+                <div class="metric-value highlight" id="rentable">0</div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h2 id="formTitle">➕ Registrar producto</h2>
+            <form id="productForm">
+                <div class="form-group">
+                    <label>Nombre del producto</label>
+                    <input type="text" id="productName" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Precio en ONCE ($)</label>
+                        <input type="number" id="priceOnce" required step="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Precio en Mercado Libre ($)</label>
+                        <input type="number" id="priceML" required step="1">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Zona de ONCE</label>
+                    <select id="location">
+                        <option value="">Seleccionar zona...</option>
+                        <option value="Acoyte">Acoyte</option>
+                        <option value="Donato Álvarez">Donato Álvarez</option>
+                        <option value="Sarmiento">Sarmiento</option>
+                        <option value="Av. Corrientes">Av. Corrientes</option>
+                        <option value="Pasteur">Pasteur</option>
+                        <option value="Otra">Otra</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Notas (distribuidor, condiciones, etc.)</label>
+                    <textarea id="notes"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>📸 Foto del producto</label>
+                    <label class="photo-button">
+                        Seleccionar foto
+                        <input type="file" accept="image/*" class="photo-input" id="photoInput">
+                    </label>
+                    <div class="photo-status" id="photoStatus"></div>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit">Agregar producto</button>
+                    <button type="button" id="cancelEdit" style="display: none; background: #95a5a6;">Cancelar edición</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="chart-section" id="chartSection" style="display: none;">
+            <button class="chart-toggle" id="toggleChart">▼ Ocultar análisis de márgenes</button>
+            <div id="chartContent">
+                <div class="chart-buckets" id="buckets"></div>
+                <div class="bucket-bars" id="bars"></div>
+            </div>
+        </div>
+
+        <div class="form-section" id="exportSection" style="display: none;">
+            <button class="export" onclick="exportToCSV()">📥 Exportar a CSV</button>
+            <button class="export" onclick="exportToJSON()">📥 Exportar a JSON</button>
+        </div>
+
+        <div class="filter-section" id="filterSection" style="display: none;">
+            <label style="color: #999; font-size: 13px; margin-bottom: 12px;">Filtrar por zona:</label>
+            <div class="filter-buttons" id="filterButtons"></div>
+        </div>
+
+        <div class="products-section" id="productsSection">
+            <div class="empty-state">
+                <p>📍 No hay productos registrados. ¡Comienza a agregar!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let products = [];
+        let editingId = null;
+        const zones = ['Acoyte', 'Donato Álvarez', 'Sarmiento', 'Av. Corrientes', 'Pasteur', 'Otra'];
+
+        // Cargar datos guardados
+        function loadProducts() {
+            const saved = localStorage.getItem('onceProducts');
+            if (saved) {
+                products = JSON.parse(saved);
+            }
+        }
+
+        // Guardar datos
+        function saveProducts() {
+            localStorage.setItem('onceProducts', JSON.stringify(products));
+        }
+
+        // Agregar/editar producto
+        document.getElementById('productForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const productName = document.getElementById('productName').value;
+            const priceOnce = parseFloat(document.getElementById('priceOnce').value);
+            const priceML = parseFloat(document.getElementById('priceML').value);
+            const location = document.getElementById('location').value;
+            const notes = document.getElementById('notes').value;
+            const photoInput = document.getElementById('photoInput');
+
+            if (!productName || !priceOnce || !priceML) {
+                alert('Completa todos los campos requeridos');
+                return;
+            }
+
+            const margin = Math.round(((priceML - priceOnce) / priceOnce) * 100);
+
+            const product = {
+                id: editingId || Date.now(),
+                name: productName,
+                priceOnce: priceOnce,
+                priceML: priceML,
+                location: location || 'Sin zona',
+                notes: notes,
+                margin: margin,
+                timestamp: new Date().toLocaleDateString('es-AR'),
+                photo: null
+            };
+
+            // Obtener foto si existe
+            if (photoInput.files && photoInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    product.photo = e.target.result;
+                    saveProduct(product);
+                };
+                reader.readAsDataURL(photoInput.files[0]);
+            } else if (editingId) {
+                const existing = products.find(p => p.id === editingId);
+                product.photo = existing?.photo || null;
+                saveProduct(product);
+            } else {
+                saveProduct(product);
+            }
+
+            function saveProduct(prod) {
+                if (editingId) {
+                    products = products.map(p => p.id === editingId ? prod : p);
+                    editingId = null;
+                } else {
+                    products.push(prod);
+                }
+                saveProducts();
+                resetForm();
+                render();
+            }
+        });
+
+        // Limpiar formulario
+        function resetForm() {
+            document.getElementById('productForm').reset();
+            document.getElementById('photoStatus').textContent = '';
+            document.getElementById('photoInput').value = '';
+            document.getElementById('formTitle').textContent = '➕ Registrar producto';
+            document.getElementById('cancelEdit').style.display = 'none';
+            editingId = null;
+        }
+
+        // Editar producto
+        function editProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+
+            document.getElementById('productName').value = product.name;
+            document.getElementById('priceOnce').value = product.priceOnce;
+            document.getElementById('priceML').value = product.priceML;
+            document.getElementById('location').value = product.location;
+            document.getElementById('notes').value = product.notes;
+            document.getElementById('formTitle').textContent = '✏️ Editar producto';
+            document.getElementById('cancelEdit').style.display = 'block';
+            editingId = product.id;
+            window.scrollTo(0, 0);
+        }
+
+        // Eliminar producto
+        function deleteProduct(id) {
+            if (confirm('¿Eliminar este producto?')) {
+                products = products.filter(p => p.id !== id);
+                saveProducts();
+                render();
+            }
+        }
+
+        // Actualizar métricas
+        function updateMetrics() {
+            const totalProducts = products.length;
+            const avgMargin = totalProducts > 0 ? Math.round(products.reduce((sum, p) => sum + p.margin, 0) / totalProducts) : 0;
+            const totalGain = products.reduce((sum, p) => sum + (p.priceML - p.priceOnce), 0);
+            const rentable = products.filter(p => p.margin >= 30).length;
+
+            document.getElementById('totalProducts').textContent = totalProducts;
+            document.getElementById('avgMargin').textContent = avgMargin + '%';
+            document.getElementById('totalGain').textContent = '$' + Math.round(totalGain).toLocaleString();
+            document.getElementById('rentable').textContent = rentable;
+
+            // Mostrar/ocultar secciones
+            document.getElementById('chartSection').style.display = totalProducts > 0 ? 'block' : 'none';
+            document.getElementById('exportSection').style.display = totalProducts > 0 ? 'block' : 'none';
+            document.getElementById('filterSection').style.display = totalProducts > 0 ? 'block' : 'none';
+        }
+
+        // Renderizar gráfico
+        function renderChart() {
+            const buckets = {
+                'Bajo (0-19%)': products.filter(p => p.margin < 20).length,
+                'Medio (20-49%)': products.filter(p => p.margin >= 20 && p.margin < 50).length,
+                'Alto (50%+)': products.filter(p => p.margin >= 50).length
+            };
+
+            let bucketsHtml = '';
+            let barsHtml = '';
+            const colors = { 'Bajo (0-19%)': 'low', 'Medio (20-49%)': 'medium', 'Alto (50%+)': 'high' };
+
+            Object.entries(buckets).forEach(([label, count]) => {
+                bucketsHtml += `
+                    <div class="bucket">
+                        <div class="bucket-label">${label}</div>
+                        <div class="bucket-count">${count}</div>
+                    </div>
+                `;
+
+                const pct = products.length > 0 ? Math.round((count / products.length) * 100) : 0;
+                barsHtml += `
+                    <div class="bar-container">
+                        <div class="bar">
+                            <div class="bar-fill ${colors[label]}" style="width: ${pct}%"></div>
+                        </div>
+                        <div class="bar-percent">${pct}%</div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('buckets').innerHTML = bucketsHtml;
+            document.getElementById('bars').innerHTML = barsHtml;
+        }
+
+        // Renderizar filtros
+        function renderFilters() {
+            let html = '<button class="filter-btn active" onclick="filterByZone(\'all\')">Todas (' + products.length + ')</button>';
+            zones.forEach(zone => {
+                const count = products.filter(p => p.location === zone).length;
+                html += `<button class="filter-btn" onclick="filterByZone('${zone}')">${zone} (${count})</button>`;
+            });
+            document.getElementById('filterButtons').innerHTML = html;
+        }
+
+        // Filtrar por zona
+        let currentFilter = 'all';
+        function filterByZone(zone) {
+            currentFilter = zone;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderProducts();
+        }
+
+        // Renderizar productos
+        function renderProducts() {
+            const productsSection = document.getElementById('productsSection');
+            const filtered = currentFilter === 'all' ? products : products.filter(p => p.location === currentFilter);
+
+            if (filtered.length === 0) {
+                productsSection.innerHTML = '<div class="empty-state"><p>' + (products.length === 0 ? '📍 No hay productos registrados. ¡Comienza a agregar!' : '📍 Sin productos en esta zona.') + '</p></div>';
+                return;
+            }
+
+            let html = '';
+            filtered.forEach(product => {
+                const marginClass = product.margin >= 50 ? 'high' : product.margin >= 20 ? 'medium' : 'low';
+                const photo = product.photo ? `<img src="${product.photo}" class="product-photo">` : '';
+
+                html += `
+                    <div class="product-card">
+                        ${photo}
+                        <div class="product-header">
+                            <div>
+                                <div class="product-name">${product.name}</div>
+                                <div class="product-location">${product.location}</div>
+                            </div>
+                            <div class="margin-badge ${marginClass}">${product.margin}%</div>
+                        </div>
+                        <div class="product-prices">
+                            <div class="price-item">
+                                <div class="price-label">Compra</div>
+                                <div class="price-value">$${product.priceOnce.toLocaleString()}</div>
+                            </div>
+                            <div class="price-item">
+                                <div class="price-label">Venta</div>
+                                <div class="price-value">$${product.priceML.toLocaleString()}</div>
+                            </div>
+                            <div class="price-item">
+                                <div class="price-label">Ganancia</div>
+                                <div class="price-value">$${Math.round(product.priceML - product.priceOnce).toLocaleString()}</div>
+                            </div>
+                        </div>
+                        ${product.notes ? `<div class="product-notes">${product.notes}</div>` : ''}
+                        <div class="product-actions">
+                            <button onclick="editProduct(${product.id})">✎ Editar</button>
+                            <button onclick="deleteProduct(${product.id})">🗑 Eliminar</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            productsSection.innerHTML = html;
+        }
+
+        // Exportar a CSV
+        function exportToCSV() {
+            let csv = 'Producto,Zona,Compra ($),Venta ($),Margen (%),Ganancia ($),Notas\n';
+            products.forEach(p => {
+                csv += `"${p.name}","${p.location}",${p.priceOnce},${p.priceML},${p.margin},"${Math.round(p.priceML - p.priceOnce)}","${p.notes}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `once-productos-${new Date().toLocaleDateString('es-AR')}.csv`;
+            a.click();
+        }
+
+        // Exportar a JSON
+        function exportToJSON() {
+            const json = JSON.stringify(products, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `once-productos-${new Date().toLocaleDateString('es-AR')}.json`;
+            a.click();
+        }
+
+        // Toggle gráfico
+        document.getElementById('toggleChart').addEventListener('click', function() {
+            const content = document.getElementById('chartContent');
+            const button = this;
+            if (content.style.display === 'none') {
+                content.style.display = 'block';
+                button.textContent = '▼ Ocultar análisis de márgenes';
+            } else {
+                content.style.display = 'none';
+                button.textContent = '▶ Ver análisis de márgenes';
+            }
+        });
+
+        // Manejo de foto
+        document.getElementById('photoInput').addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                document.getElementById('photoStatus').textContent = '✓ Foto agregada';
+            }
+        });
+
+        // Cancelar edición
+        document.getElementById('cancelEdit').addEventListener('click', resetForm);
+
+        // Renderizar todo
+        function render() {
+            updateMetrics();
+            renderChart();
+            renderFilters();
+            renderProducts();
+        }
+
+        // Inicializar
+        loadProducts();
+        render();
+    </script>
+</body>
+</html>
